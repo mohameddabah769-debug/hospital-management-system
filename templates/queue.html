@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Queue Management - Hospital Management System{% endblock %}
+{% block content %}
+<h1>Queue Management (M/M/c)</h1>
+<p class="muted">Rates are per hour. Example: 10 patients arrive per hour and each doctor treats 4 patients per hour.</p>
+
+<section class="card">
+  <h2>Calculate</h2>
+  <form id="queueForm" class="form-grid" novalidate>
+    <label>Arrival rate &lambda; (patients/hour)<input type="number" id="lambda" step="any" min="0" value="10" required></label>
+    <label>Service rate &mu; (patients/hour per server)<input type="number" id="mu" step="any" min="0" value="4" required></label>
+    <label>Number of servers c<input type="number" id="servers" step="1" min="1" value="3" required></label>
+    <div class="form-actions"><button type="submit" class="btn">Calculate</button></div>
+  </form>
+  <div id="queueError" class="alert error hidden"></div>
+  <div id="queueResults" class="hidden">
+    <div class="grid cards results">
+      <div class="card stat"><span class="stat-label">Utilization (&rho;)</span><span class="stat-value" id="rRho"></span></div>
+      <div class="card stat"><span class="stat-label">P0 (system empty)</span><span class="stat-value" id="rP0"></span></div>
+      <div class="card stat"><span class="stat-label">L (avg in system)</span><span class="stat-value" id="rL"></span></div>
+      <div class="card stat"><span class="stat-label">Lq (avg in queue)</span><span class="stat-value" id="rLq"></span></div>
+      <div class="card stat"><span class="stat-label">W (avg time in system)</span><span class="stat-value" id="rW"></span></div>
+      <div class="card stat"><span class="stat-label">Wq (avg wait in queue)</span><span class="stat-value" id="rWq"></span></div>
+    </div>
+    <p class="muted" id="rExtra"></p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Compare server counts</h2>
+  <form id="compareForm" class="form-grid" novalidate>
+    <label>Server counts (comma separated)<input type="text" id="compareList" value="2, 3, 4"></label>
+    <div class="form-actions"><button type="submit" class="btn">Compare</button></div>
+  </form>
+  <p class="muted">Uses the arrival rate and service rate entered above.</p>
+  <div id="compareError" class="alert error hidden"></div>
+  <div id="compareResults" class="hidden">
+    <div class="table-wrap"><table class="table" id="compareTable">
+      <thead><tr><th>Servers (c)</th><th>&rho;</th><th>P0</th><th>L</th><th>Lq</th><th>W (min)</th><th>Wq (min)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <div class="grid two">
+      <div class="card"><h3>Wq (minutes) by servers</h3><div class="chart-box"><canvas id="cmpWaitChart"></canvas></div></div>
+      <div class="card"><h3>Utilization by servers</h3><div class="chart-box"><canvas id="cmpRhoChart"></canvas></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Formulas and assumptions</h2>
+  <ul class="formulas">
+    <li>a = &lambda; / &mu; &nbsp;&nbsp; &rho; = &lambda; / (c &middot; &mu;), must be below 1</li>
+    <li>P0 = [ &sum;<sub>n=0..c-1</sub> a<sup>n</sup>/n! + a<sup>c</sup> / (c! (1 - &rho;)) ]<sup>-1</sup></li>
+    <li>Lq = P0 &middot; a<sup>c</sup> &middot; &rho; / (c! (1 - &rho;)<sup>2</sup>) &nbsp;&nbsp; Wq = Lq / &lambda;</li>
+    <li>W = Wq + 1/&mu; &nbsp;&nbsp; L = &lambda; &middot; W</li>
+    <li>Assumes Poisson arrivals, exponential service, one shared FIFO queue, unlimited queue length.</li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/queue.js') }}"></script>{% endblock %}

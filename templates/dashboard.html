@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Hospital Management System{% endblock %}
+{% block content %}
+<h1>Hospital Overview</h1>
+<p class="muted" id="queueSource">Loading...</p>
+<div id="dashError" class="alert error hidden"></div>
+
+<section class="grid cards">
+  <div class="card stat"><span class="stat-label">Utilization (rho)</span><span class="stat-value" id="sRho">-</span></div>
+  <div class="card stat"><span class="stat-label">Average wait in queue (Wq)</span><span class="stat-value" id="sWq">-</span></div>
+  <div class="card stat"><span class="stat-label">Medicines tracked</span><span class="stat-value" id="sMeds">-</span></div>
+  <div class="card stat"><span class="stat-label">Need reordering now</span><span class="stat-value" id="sReorder">-</span></div>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Queue summary</h2>
+    <table class="table" id="queueSummary"><tbody></tbody></table>
+  </div>
+  <div class="card">
+    <h2>Calculations stored</h2>
+    <table class="table" id="historySummary"><tbody></tbody></table>
+  </div>
+</section>
+
+<section class="grid two">
+  <div class="card"><h2>Average wait in queue by number of servers</h2><div class="chart-box"><canvas id="waitChart"></canvas></div></div>
+  <div class="card"><h2>Stock on hand vs reorder point</h2><div class="chart-box"><canvas id="stockChart"></canvas></div></div>
+</section>
+
+<section class="card">
+  <h2>Inventory summary</h2>
+  <div class="table-wrap"><table class="table" id="medTable">
+    <thead><tr><th>Medicine</th><th>EOQ</th><th>ROP</th><th>On hand</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

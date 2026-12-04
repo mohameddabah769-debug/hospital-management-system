@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Inventory Management - Hospital Management System{% endblock %}
+{% block content %}
+<h1>Inventory Management (EOQ and ROP)</h1>
+<p class="muted">Units: demand in units per year, ordering cost per order, holding cost per unit per year, daily demand in units per day, lead time in days.</p>
+
+<section class="card">
+  <h2>Calculate and add a medicine</h2>
+  <form id="invForm" class="form-grid" novalidate>
+    <label>Medicine name<input type="text" id="name" maxlength="100" placeholder="e.g. Ibuprofen 400mg"></label>
+    <label>Annual demand D (units/year)<input type="number" id="D" step="any" min="0" value="12000"></label>
+    <label>Ordering cost S (per order)<input type="number" id="S" step="any" min="0" value="50"></label>
+    <label>Holding cost H (per unit per year)<input type="number" id="H" step="any" min="0" value="6"></label>
+    <label>Daily demand d (units/day, optional)<input type="number" id="d" step="any" min="0" placeholder="empty = D / 365"></label>
+    <label>Lead time L (days)<input type="number" id="L" step="any" min="0" value="7"></label>
+    <label>Quantity on hand (units, needed to add)<input type="number" id="qty" step="any" min="0" value="0"></label>
+    <div class="form-actions">
+      <button type="button" class="btn" id="calcBtn">Calculate</button>
+      <button type="submit" class="btn secondary">Add medicine</button>
+    </div>
+  </form>
+  <div id="invError" class="alert error hidden"></div>
+  <div id="invOk" class="alert ok hidden"></div>
+  <div id="invResults" class="hidden">
+    <div class="grid cards results">
+      <div class="card stat"><span class="stat-label">EOQ (units per order)</span><span class="stat-value" id="rEoq"></span></div>
+      <div class="card stat"><span class="stat-label">ROP (reorder point)</span><span class="stat-value" id="rRop"></span></div>
+      <div class="card stat"><span class="stat-label">Orders per year</span><span class="stat-value" id="rOrders"></span></div>
+      <div class="card stat"><span class="stat-label">Annual ordering + holding cost</span><span class="stat-value" id="rCost"></span></div>
+    </div>
+    <p class="muted" id="rNote"></p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Medicines</h2>
+  <div class="table-wrap"><table class="table" id="medTable">
+    <thead><tr><th>Medicine</th><th>D</th><th>S</th><th>H</th><th>d</th><th>L</th><th>EOQ</th><th>ROP</th><th>Orders/yr</th><th>On hand</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card">
+  <h2>Formulas and assumptions</h2>
+  <ul class="formulas">
+    <li>EOQ = &radic;(2 &middot; D &middot; S / H)</li>
+    <li>ROP = d &times; L &nbsp;&nbsp; Orders per year = D / EOQ</li>
+    <li>Annual cost = (D / EOQ) &middot; S + (EOQ / 2) &middot; H (purchase price excluded)</li>
+    <li>Assumes constant demand, no shortages and no quantity discounts. If daily demand is empty, d = D / 365.</li>
+    <li>Status is "Reorder now" when quantity on hand is at or below ROP.</li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>{% endblock %}

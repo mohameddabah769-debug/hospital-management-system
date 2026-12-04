@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>{% block title %}Hospital Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">&#9776;</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-icon">+</span> City Hospital<small>Operations Research Project</small></div>
+    <nav>
+      <a href="/" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
+      <a href="/queue" class="{{ 'active' if active == 'queue' }}">Queue Management</a>
+      <a href="/inventory" class="{{ 'active' if active == 'inventory' }}">Inventory Management</a>
+    </nav>
+    <p class="sidebar-note">M/M/c queueing, EOQ and ROP</p>
+  </aside>
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
